@@ -1,0 +1,231 @@
+/* ===== Bills tab (admin) =====
+   Two parts: the dark admin form, and the white A4 bill sheet (.bs) that is
+   previewed, printed and saved as an image. Sheet sizes are measured from the
+   shop's original Canva bill, scaled to A4 at 96 dpi (794 x 1123 px). */
+
+#main-view.admin-wrap--wide { max-width: 1240px; }
+
+.bill-toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+.bill-toolbar .bill-search { flex: 1; min-width: 160px; }
+.bill-btn {
+  padding: 10px 18px; border-radius: 10px; border: 1px solid rgba(217,164,91,0.35);
+  background: transparent; color: var(--cream-100); font-family: var(--font-body); font-size: 14px;
+  cursor: pointer; white-space: nowrap;
+}
+.bill-btn:hover { background: rgba(245,236,217,0.06); }
+.bill-btn--primary { background: var(--gold-400); border-color: var(--gold-400); color: var(--navy-950); font-weight: 600; }
+.bill-btn--primary:hover { background: var(--gold-300); }
+.bill-btn--danger { border-color: rgba(192,85,63,0.5); color: var(--danger); }
+.bill-btn[disabled] { opacity: 0.5; cursor: default; }
+
+.bill-input, .bill-form input, .bill-form textarea, .bill-form select, .bill-settings input {
+  width: 100%; padding: 10px 12px; border-radius: 9px; border: 1px solid rgba(245,236,217,0.2);
+  background: var(--navy-900); color: var(--cream-100); font-family: var(--font-body); font-size: 15px;
+  box-sizing: border-box;
+}
+.bill-form textarea { resize: vertical; min-height: 48px; line-height: 1.45; }
+.bill-form input[readonly] { opacity: 0.6; }
+.bill-form label, .bill-settings label { display: block; font-size: 13px; color: var(--ink-muted); margin-bottom: 10px; }
+.bill-form label > input, .bill-form label > textarea, .bill-settings label > input { margin-top: 4px; }
+
+.bill-notice {
+  font-size: 13px; color: var(--gold-300); background: rgba(217,164,91,0.08);
+  border: 1px solid rgba(217,164,91,0.25); border-radius: 10px; padding: 10px 14px; margin-bottom: 14px;
+}
+.bill-notice a { text-decoration: underline; cursor: pointer; }
+.bill-month { font-size: 13px; color: var(--ink-muted); margin: 0 0 12px; }
+
+.bill-card {
+  display: grid; grid-template-columns: 1fr auto; gap: 4px 14px; align-items: center;
+  background: var(--navy-800); border: 1px solid rgba(217,164,91,0.12); border-radius: 12px;
+  padding: 14px 16px; margin-bottom: 12px;
+}
+.bill-card__top { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.bill-card__no { font-family: var(--font-display); color: var(--gold-400); font-size: 15px; }
+.bill-card__date { font-size: 12.5px; color: var(--ink-muted); }
+.bill-card__paid { font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: rgba(63,122,118,0.2); color: var(--teal-400); }
+.bill-card__cust { font-weight: 500; }
+.bill-card__items { font-size: 12.5px; color: var(--cream-200); opacity: 0.8; }
+.bill-card__total { font-family: var(--font-display); color: var(--gold-400); font-size: 18px; text-align: right; grid-row: 1 / span 3; grid-column: 2; }
+.bill-card__actions { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.bill-card__actions .bill-btn { padding: 6px 14px; font-size: 13px; }
+
+.bill-back { background: none; border: none; color: var(--ink-muted); font-family: var(--font-body); font-size: 14px; cursor: pointer; padding: 0; margin-bottom: 14px; }
+.bill-back:hover { color: var(--cream-100); }
+
+.bill-sec {
+  background: var(--navy-800); border: 1px solid rgba(217,164,91,0.12); border-radius: 12px;
+  padding: 16px 16px 8px; margin-bottom: 14px;
+}
+.bill-sec__title { font-weight: 600; color: var(--gold-300); margin-bottom: 12px; font-size: 15px; }
+.bill-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+.bill-hint { font-size: 12px; color: var(--teal-400); margin: -6px 0 10px; min-height: 0; }
+
+.bill-items-head, .bill-item {
+  display: grid; grid-template-columns: minmax(0, 1fr) 70px 96px 84px 34px; gap: 8px; align-items: center;
+}
+.bill-items-head { font-size: 12px; color: var(--ink-muted); margin-bottom: 6px; }
+.bill-items-head span:nth-child(n+2) { text-align: center; }
+.bill-item { margin-bottom: 8px; }
+.bill-item input { padding: 9px 10px; font-size: 14.5px; }
+.bill-item .bi-qty, .bill-item .bi-price { text-align: center; }
+.bi-sum { text-align: right; font-size: 14px; color: var(--cream-200); white-space: nowrap; }
+.bi-del {
+  width: 34px; height: 34px; border-radius: 8px; border: 1px solid rgba(192,85,63,0.4);
+  background: none; color: var(--danger); cursor: pointer; font-size: 14px;
+}
+.bill-add { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 10px; }
+.bill-add select { flex: 1; min-width: 180px; }
+.bill-check { display: flex !important; align-items: center; gap: 10px; color: var(--cream-100) !important; font-size: 14px !important; cursor: pointer; }
+.bill-check input { width: 18px; height: 18px; margin: 0; flex: none; }
+.bill-total {
+  display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid rgba(245,236,217,0.12);
+  padding: 12px 0 8px; margin-top: 4px; font-size: 15px;
+}
+.bill-total b { font-family: var(--font-display); color: var(--gold-400); font-size: 22px; }
+
+.bill-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.bill-actions .bill-btn { flex: 1; }
+.bill-status { font-size: 13px; color: var(--teal-400); min-height: 20px; margin-bottom: 8px; }
+.bill-status.is-dirty { color: var(--gold-400); }
+.bill-preview { width: 100%; overflow: hidden; border-radius: 4px; }
+
+.bill-settings .bill-sec { padding-bottom: 6px; }
+
+@media (min-width: 1000px) {
+  .bill-editor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+  .bill-preview-col { position: sticky; top: 16px; }
+}
+@media (max-width: 999px) {
+  .bill-preview-col { margin-top: 6px; }
+  .bill-editor { padding-bottom: 90px; }
+  .bill-actions {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; margin: 0;
+    background: var(--navy-900); border-top: 1px solid rgba(217,164,91,0.25);
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  }
+  .bill-actions .bill-btn { padding: 11px 8px; font-size: 13.5px; }
+}
+@media (max-width: 560px) {
+  .bill-items-head { display: none; }
+  .bill-item {
+    grid-template-columns: 1fr 1fr 1fr 34px;
+    grid-template-areas: "name name name name" "qty price sum del";
+    background: rgba(7,15,26,0.35); border-radius: 10px; padding: 8px;
+  }
+  .bill-item .bi-name { grid-area: name; }
+  .bill-item .bi-qty { grid-area: qty; }
+  .bill-item .bi-price { grid-area: price; }
+  .bill-item .bi-sum { grid-area: sum; }
+  .bill-item .bi-del { grid-area: del; }
+}
+
+/* ===== The A4 sheet =====
+   Keep line-height at 1.5 or more on text that sits next to a line or a
+   shaded box: html2canvas places Kanit glyphs lower than the browser does
+   when the line box is tighter than the font's own height (~1.5em), so the
+   saved PNG would show underlines through the digits and rows overlapping. */
+.bs {
+  position: relative; width: 794px; height: 1123px; overflow: hidden;
+  display: flex; flex-direction: column;
+  background: #fff; color: #1a448d; font-family: 'Kanit', sans-serif; line-height: 1.35;
+  transform-origin: 0 0; box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  --rh: 60px; --fs: 17px;
+}
+.bs * { box-sizing: border-box; }
+/* Row height steps down as items are added (tiers 1-4). If the bill still
+   runs past the page (long address, note, shipping + discount), admin-bills.js
+   escalates to t5 (tighter spacing) and t6 (smaller rows and title). */
+.bs--t1 { --rh: 46px; --fs: 16px; }
+.bs--t2 { --rh: 36px; --fs: 15px; }
+.bs--t3 { --rh: 29px; --fs: 14px; }
+.bs--t4 { --rh: 25px; --fs: 13.5px; }
+.bs--t5 { --rh: 24px; --fs: 13px; }
+.bs--t5 .bs-title { padding-top: 20px; }
+.bs--t5 .bs-meta { padding-top: 12px; }
+.bs--t5 .bs-sp1 { min-height: 0; }
+.bs--t5 .bs-sum { padding-top: 12px; }
+.bs--t5 .bs-note { padding-top: 6px; }
+.bs--t5 .bs-sp2 { min-height: 0; }
+.bs--t5 .bs-foot { padding-bottom: 8px; }
+.bs--t6 { --rh: 22px; --fs: 12.5px; }
+.bs--t6 .bs-title__th { font-size: 26px; }
+.bs--t6 .bs-title__en { font-size: 24px; }
+
+.bs-wm { position: absolute; width: 380px; height: 380px; opacity: 0.045; pointer-events: none; max-width: none; }
+.bs-wm--tl { left: -120px; top: 160px; }
+.bs-wm--br { right: -130px; bottom: 20px; }
+
+.bs-head { flex: none; min-height: 115px; background: #1a448d; color: #fff; padding: 22px 262px 14px 51px; position: relative; }
+.bs-head__name { font-size: 38px; font-weight: 700; line-height: 1.1; letter-spacing: 0.3px; }
+.bs-head__addr { font-size: 15.5px; font-weight: 400; margin-top: 5px; line-height: 1.35; }
+
+.bs-logo {
+  position: absolute; right: 53px; top: 6px; width: 188px; height: 188px; border-radius: 50%;
+  background: #1a448d; padding: 7px; z-index: 2;
+}
+.bs-logo img { width: 100%; height: 100%; max-width: none; }
+
+.bs-title { flex: none; padding: 46px 51px 0; position: relative; }
+.bs-title__th { font-size: 32px; font-weight: 600; line-height: 1.2; }
+.bs-title__en { font-size: 30px; font-weight: 600; line-height: 1.15; }
+
+.bs-meta { flex: none; display: flex; justify-content: space-between; gap: 24px; padding: 26px 53px 0 51px; position: relative; }
+.bs-cust { font-size: 16px; max-width: 440px; }
+.bs-cust__name { font-size: 17px; font-weight: 500; }
+.bs-cust__addr { white-space: pre-line; }
+.bs-no { font-size: 16px; text-align: right; white-space: nowrap; }
+
+.bs-sp1 { flex: 1 1 0; max-height: 70px; min-height: 8px; }
+
+.bs-table { flex: none; width: 694px; margin: 0 0 0 51px; border-collapse: collapse; table-layout: fixed; position: relative; }
+.bs-table th { font-size: 13px; font-weight: 500; padding: 0 4px 8px; text-align: center; }
+.bs-table td {
+  height: var(--rh); font-size: var(--fs); text-align: center; vertical-align: middle;
+  padding: 0 6px; line-height: 1.5; word-break: break-word;
+}
+/* 1px shadow overlaps the next cell so PDF viewers show no seam between cells */
+.bs-table tbody tr:nth-child(odd) td { background: #edebeb; box-shadow: 1px 0 0 #edebeb; }
+.bs-c-no { width: 78px; } .bs-c-qty { width: 78px; } .bs-c-price { width: 116px; } .bs-c-sum { width: 116px; }
+
+.bs-sum { flex: none; display: flex; flex-direction: column; align-items: flex-end; padding: 40px 49px 0 51px; position: relative; line-height: 1.5; }
+.bs-sum__line { width: 229px; display: flex; justify-content: space-between; font-size: 13px; padding: 1px 14px; }
+.bs-total {
+  width: 229px; min-height: 43px; background: #edebeb; display: flex; justify-content: space-between;
+  align-items: center; padding: 6px 14px; margin-top: 3px;
+}
+.bs-total span { font-size: 12px; }
+.bs-total b { font-size: 18px; font-weight: 600; line-height: 1.5; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.bs-baht { font-size: 13px; margin-top: 6px; }
+.bs-stamp {
+  position: absolute; left: 90px; top: 30px; transform: rotate(-10deg);
+  border: 3px solid #b03a2e; color: #b03a2e; border-radius: 10px; padding: 4px 18px 6px;
+  font-size: 26px; font-weight: 700; text-align: center; line-height: 1.1; opacity: 0.85;
+}
+.bs-stamp small { display: block; font-size: 13px; letter-spacing: 3px; font-weight: 600; }
+
+.bs-note { flex: none; padding: 14px 53px 0 51px; font-size: 14px; position: relative; }
+
+.bs-sp2 { flex: 1 1 0; min-height: 10px; }
+
+.bs-foot { flex: none; display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; padding: 0 49px 18px 51px; position: relative; }
+.bs-pay__title { font-size: 17px; font-weight: 600; margin-bottom: 4px; }
+.bs-pay__grid { display: grid; grid-template-columns: 100px auto; column-gap: 14px; font-size: 13.5px; line-height: 1.55; }
+.bs-tax { font-size: 16px; font-weight: 500; margin-top: 4px; }
+.bs-sign { width: 184px; text-align: center; font-size: 14px; margin-bottom: 24px; flex: none; }
+.bs-sign__line { border-top: 1px dotted #1a448d; margin-bottom: 6px; height: 1px; }
+
+.bs-band { flex: none; height: 45px; background: #1a448d; }
+
+/* Printing: admin-bills.js copies the sheet into #bill-print-root and puts
+   .printing-bill on <body> only for the duration of the print dialog, so a
+   plain Ctrl+P elsewhere in admin still prints the page as usual. */
+#bill-print-root { display: none; }
+@media print {
+  @page { size: A4 portrait; margin: 0; }
+  body.printing-bill { background: #fff !important; margin: 0 !important; padding: 0 !important; }
+  body.printing-bill > *:not(#bill-print-root) { display: none !important; }
+  body.printing-bill #bill-print-root { display: block !important; }
+  #bill-print-root .bs { transform: none !important; box-shadow: none !important; height: 296.5mm; }
+}

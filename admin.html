@@ -7,6 +7,7 @@
 <meta name="robots" content="noindex, nofollow">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css?v=52">
+<link rel="stylesheet" href="css/admin-bills.css?v=1">
 <style>
   body { min-height: 100vh; }
   .admin-wrap { max-width: 720px; margin: 0 auto; padding: 60px 24px 100px; }
@@ -28,6 +29,10 @@
     background: transparent; color: var(--cream-200); font-family: var(--font-body); font-size: 14px; cursor: pointer;
   }
   .admin-tab.active { background: var(--gold-400); color: var(--navy-950); font-weight: 600; border-color: var(--gold-400); }
+  @media (max-width: 520px) {
+    .admin-tabs { gap: 6px; flex-wrap: wrap; }
+    .admin-tab { padding: 8px 14px; font-size: 13px; }
+  }
   .stock-row {
     display: flex; align-items: center; gap: 14px; padding: 14px 16px;
     background: var(--navy-800); border: 1px solid rgba(217,164,91,0.12); border-radius: 12px; margin-bottom: 12px;
@@ -134,6 +139,7 @@
     <button class="admin-tab active" id="tab-dashboard">Dashboard</button>
     <button class="admin-tab" id="tab-stock">Stock</button>
     <button class="admin-tab" id="tab-orders">Orders</button>
+    <button class="admin-tab" id="tab-bills">Bills</button>
   </div>
 
   <div id="dashboard-view">
@@ -151,10 +157,16 @@
     <div id="orders-list"></div>
   </div>
 
+  <div id="bills-view" class="hidden">
+    <h1 class="admin-title">Bills · บิลเงินสด</h1>
+    <div id="bills-root"></div>
+  </div>
+
   <div class="admin-logout"><a id="logout-link">Log out</a></div>
 </div>
 
 <script src="js/products.js?v=52"></script>
+<script src="js/admin-bills.js?v=1"></script>
 <script>
 (function () {
   "use strict";
@@ -182,6 +194,8 @@
   var tabDashboard = document.getElementById("tab-dashboard");
   var tabStock = document.getElementById("tab-stock");
   var tabOrders = document.getElementById("tab-orders");
+  var tabBills = document.getElementById("tab-bills");
+  var billsView = document.getElementById("bills-view");
   var LOW_STOCK_THRESHOLD = 5;
 
   function showMainView() {
@@ -191,8 +205,9 @@
   }
 
   function setActiveTab(tab) {
-    [tabDashboard, tabStock, tabOrders].forEach(function (t) { t.classList.remove("active"); });
-    [dashboardView, stockView, ordersView].forEach(function (v) { v.classList.add("hidden"); });
+    [tabDashboard, tabStock, tabOrders, tabBills].forEach(function (t) { t.classList.remove("active"); });
+    [dashboardView, stockView, ordersView, billsView].forEach(function (v) { v.classList.add("hidden"); });
+    if (window.SrinuanBills) window.SrinuanBills.hide();
     tab.el.classList.add("active");
     tab.view.classList.remove("hidden");
   }
@@ -208,6 +223,10 @@
   tabOrders.addEventListener("click", function () {
     setActiveTab({ el: tabOrders, view: ordersView });
     loadOrders();
+  });
+  tabBills.addEventListener("click", function () {
+    setActiveTab({ el: tabBills, view: billsView });
+    window.SrinuanBills.show();
   });
 
   async function tryLogin(password) {
